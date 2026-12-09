@@ -5,7 +5,8 @@
 ===================================== */
 
 const GUFIACZ_API =
-    "https://lqqvclqibiczhojphwom.supabase.co/functions/v1/gufiacz-auth";
+    "const GUFIACZ_API =
+    "https://lqqvclqibiczhojphwom.supabase.co/functions/v1/smooth-processor";
 
 // Wklej tutaj swój klucz publishable z Supabase.
 const GUFIACZ_PUBLIC_KEY =
