@@ -10,15 +10,68 @@
 
 <body>
 
-    <!-- =========================
-         CURRENCY PANEL
-    ========================== -->
+    <!-- ACCOUNT SCREEN -->
+    <div id="accountOverlay">
+        <div id="accountFrame">
 
+            <h1>GUFIACZ</h1>
+            <p>Welcome to RNG</p>
+
+            <div id="accountForm">
+
+                <input
+                    type="text"
+                    id="accountUsername"
+                    placeholder="Username"
+                    autocomplete="username"
+                    maxlength="20"
+                >
+
+                <input
+                    type="password"
+                    id="accountPassword"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                >
+
+                <button id="loginButton">
+                    LOG IN
+                </button>
+
+                <button id="registerButton">
+                    CREATE ACCOUNT
+                </button>
+
+                <button id="skipAccountButton">
+                    SKIP
+                </button>
+
+                <div id="accountMessage"></div>
+
+            </div>
+
+            <div id="accountLoggedIn" hidden>
+
+                <h2 id="loggedInUsername"></h2>
+
+                <button id="logoutButton">
+                    LOG OUT
+                </button>
+
+                <button id="continueButton">
+                    CONTINUE
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CURRENCY -->
     <div id="currencyPanel">
 
         <button class="currency-button" id="coinsButton">
             <span class="currency-icon">🪙</span>
-
             <span class="currency-info">
                 <span class="currency-name">COINS</span>
                 <strong id="coinsValue">0</strong>
@@ -27,7 +80,6 @@
 
         <button class="currency-button" id="tokenButton">
             <span class="currency-icon">🃏</span>
-
             <span class="currency-info">
                 <span class="currency-name">LARP TOKENS</span>
                 <strong id="tokenValue">0</strong>
@@ -36,261 +88,126 @@
 
     </div>
 
-
-    <!-- Currency gain animation -->
-
     <div id="currencyGain"></div>
 
+    <button id="resetButton">RESET</button>
+    <button id="indexButton">INDEX</button>
 
-    <!-- =========================
-         TOP BUTTONS
-    ========================== -->
-
-    <button id="resetButton">
-        RESET
-    </button>
-
-    <button id="indexButton">
-        INDEX
-    </button>
-
-
-    <!-- =========================
-         UPGRADE PANEL
-    ========================== -->
-
+    <!-- UPGRADES -->
     <aside id="upgradePanel">
 
         <div class="upgrade-header">
-
-            <div class="upgrade-title">
-                UPGRADES
-            </div>
-
-            <div class="upgrade-subtitle">
-                Improve your stats
-            </div>
-
+            <div class="upgrade-title">UPGRADES</div>
+            <div class="upgrade-subtitle">Improve your stats</div>
         </div>
-
-
-        <!-- XP MULTIPLIER -->
 
         <div class="upgrade-card">
 
             <div class="upgrade-card-top">
-
                 <div class="upgrade-text">
-
-                    <div class="upgrade-name">
-                        XP Multiplier
-                    </div>
-
+                    <div class="upgrade-name">XP Multiplier</div>
                     <div class="upgrade-description">
                         Gain more XP from every achievement.
                     </div>
-
                 </div>
 
-                <div
-                    class="upgrade-value"
-                    id="xpMultiplierValue"
-                >
-                    1.0x
-                </div>
-
+                <div class="upgrade-value" id="xpMultiplierValue">1.0x</div>
             </div>
 
             <div class="upgrade-bottom">
-
-                <span id="xpUpgradeCost">
-                    2 COINS
-                </span>
-
-                <button id="xpUpgradeButton">
-                    UPGRADE
-                </button>
-
+                <span id="xpUpgradeCost">2 COINS</span>
+                <button id="xpUpgradeButton">UPGRADE</button>
             </div>
 
         </div>
 
-
-        <!-- ANIMATION SPEED -->
-
         <div class="upgrade-card">
 
             <div class="upgrade-card-top">
-
                 <div class="upgrade-text">
-
-                    <div class="upgrade-name">
-                        Animation Speed
-                    </div>
-
+                    <div class="upgrade-name">Animation Speed</div>
                     <div class="upgrade-description">
                         Make the roll animation faster.
                     </div>
-
                 </div>
 
-                <div
-                    class="upgrade-value"
-                    id="speedValue"
-                >
-                    1.0x
-                </div>
-
+                <div class="upgrade-value" id="speedValue">1.0x</div>
             </div>
 
             <div class="upgrade-bottom">
-
-                <span id="speedUpgradeCost">
-                    2 COINS
-                </span>
-
-                <button id="speedUpgradeButton">
-                    UPGRADE
-                </button>
-
+                <span id="speedUpgradeCost">2 COINS</span>
+                <button id="speedUpgradeButton">UPGRADE</button>
             </div>
 
         </div>
 
-
-        <!-- COINS MULTIPLIER -->
-
         <div class="upgrade-card">
 
             <div class="upgrade-card-top">
-
                 <div class="upgrade-text">
-
-                    <div class="upgrade-name">
-                        Coins Multiplier
-                    </div>
-
+                    <div class="upgrade-name">Coins Multiplier</div>
                     <div class="upgrade-description">
                         Gain more Coins from every roll.
                     </div>
-
                 </div>
 
-                <div
-                    class="upgrade-value"
-                    id="coinsMultiplierValue"
-                >
-                    1.0x
-                </div>
-
+                <div class="upgrade-value" id="coinsMultiplierValue">1.0x</div>
             </div>
 
             <div class="upgrade-bottom">
-
-                <span id="coinsUpgradeCost">
-                    2 COINS
-                </span>
-
-                <button id="coinsUpgradeButton">
-                    UPGRADE
-                </button>
-
+                <span id="coinsUpgradeCost">2 COINS</span>
+                <button id="coinsUpgradeButton">UPGRADE</button>
             </div>
 
         </div>
 
     </aside>
 
-
-    <!-- =========================
-         UPGRADE STATS
-    ========================== -->
-
+    <!-- UPGRADE STATS -->
     <div id="upgradeStats">
 
         <div class="upgrade-stat">
-
             <span>XP</span>
-
-            <strong id="statXP">
-                1.0x
-            </strong>
-
+            <strong id="statXP">1.0x</strong>
         </div>
 
-
         <div class="upgrade-stat">
-
             <span>SPEED</span>
-
-            <strong id="statSpeed">
-                1.0x
-            </strong>
-
+            <strong id="statSpeed">1.0x</strong>
         </div>
 
-
         <div class="upgrade-stat">
-
             <span>COINS</span>
-
-            <strong id="statCoins">
-                1.0x
-            </strong>
-
+            <strong id="statCoins">1.0x</strong>
         </div>
 
     </div>
 
-
-    <!-- =========================
-         ACHIEVEMENT INDEX
-    ========================== -->
-
+    <!-- ACHIEVEMENT INDEX -->
     <div id="indexOverlay">
 
         <div id="indexPanel">
 
-
-            <!-- INDEX HEADER -->
-
             <div class="index-header">
 
                 <div>
-
-                    <h2>
-                        Achievement Index
-                    </h2>
+                    <h2>Achievement Index</h2>
 
                     <span id="indexStats">
                         0 / 0 Achievements Unlocked
                     </span>
-
                 </div>
 
-
                 <div class="index-header-buttons">
-
-                    <button id="refreshIndex">
-                        ↻
-                    </button>
-
-                    <button id="closeIndex">
-                        ×
-                    </button>
-
+                    <button id="refreshIndex">↻</button>
+                    <button id="closeIndex">×</button>
                 </div>
 
             </div>
 
-
-            <!-- SEARCH -->
-
             <div class="index-search-wrapper">
 
-                <span class="search-icon">
-                    ⌕
-                </span>
+                <span class="search-icon">⌕</span>
 
                 <input
                     type="text"
@@ -301,123 +218,61 @@
 
             </div>
 
-
-            <!-- ACHIEVEMENT LIST -->
-
             <div id="indexList"></div>
 
         </div>
 
     </div>
 
-
-    <!-- =========================
-         MAIN GAME
-    ========================== -->
-
+    <!-- MAIN GAME -->
     <main class="container">
 
-        <h1>
-            MOJE RNG
-        </h1>
-
-
-        <!-- LEVEL / XP -->
+        <h1>MOJE RNG</h1>
 
         <div class="stats">
 
             <div>
-
-                <span>
-                    LEVEL
-                </span>
-
-                <strong id="level">
-                    1
-                </strong>
-
+                <span>LEVEL</span>
+                <strong id="level">1</strong>
             </div>
-
 
             <div>
-
-                <span>
-                    XP
-                </span>
-
-                <strong id="xp">
-                    0 / 100
-                </strong>
-
+                <span>XP</span>
+                <strong id="xp">0 / 100</strong>
             </div>
 
         </div>
 
-
-        <!-- XP BAR -->
-
         <div class="xp-bar">
-
             <div id="xpFill"></div>
-
         </div>
-
-
-        <!-- RESULT -->
 
         <div id="result">
 
-            <span
-                id="digit1"
-                class="digit"
-            ></span>
-
-            <span
-                id="digit2"
-                class="digit"
-            ></span>
-
-            <span
-                id="digit3"
-                class="digit"
-            ></span>
+            <span id="digit1" class="digit"></span>
+            <span id="digit2" class="digit"></span>
+            <span id="digit3" class="digit"></span>
 
         </div>
 
-
-        <!-- RARITY -->
-
         <div id="rollRarity"></div>
-
-
-        <!-- ACHIEVEMENTS -->
-
         <div id="achievement"></div>
 
-
-        <!-- ROLL -->
-
-        <button id="rollButton">
-            ROLL
-        </button>
+        <button id="rollButton">ROLL</button>
 
     </main>
 
+    <div id="version">VERSION 1.2</div>
 
-    <!-- =========================
-         VERSION
-    ========================== -->
+    <!-- SUPABASE -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <div id="version">
-        VERSION 1.2
-    </div>
-
-
-    <!-- =========================
-         JAVASCRIPT
-    ========================== -->
-
-    <script src="script.js"></script>
+    <!-- GAME SCRIPTS -->
+    <script src="script-data.js"></script>
+    <script src="script-systems.js"></script>
+    <script src="script-achievements.js"></script>
+    <script src="script-events.js"></script>
+    <script src="script-auth.js"></script>
 
 </body>
 </html>
