@@ -1285,3 +1285,283 @@ input:focus-visible {
         animation-iteration-count: 1;
     }
 }
+
+/* =====================================
+   GUFIACZ ACCOUNT FRAME
+   DARK RNG STYLE
+===================================== */
+
+#accountOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px;
+
+    background:
+        radial-gradient(
+            circle at top,
+            #1a1a1a 0%,
+            #0d0d0d 45%,
+            #050505 100%
+        );
+
+    color: #fff;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#accountOverlay[hidden],
+#accountOverlay.hidden {
+    display: none !important;
+}
+
+#accountFrame {
+    width: min(430px, 100%);
+    padding: 38px 35px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #1c1c1c,
+            #101010
+        );
+
+    border: 1px solid #303030;
+    border-radius: 16px;
+
+    text-align: center;
+
+    box-shadow:
+        0 25px 80px rgba(0,0,0,.65),
+        inset 0 0 25px rgba(255,255,255,.015);
+
+    animation: accountAppear .4s ease;
+}
+
+@keyframes accountAppear {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.97);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+#accountFrame h1 {
+    margin: 0 0 10px;
+
+    color: #fff;
+
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 6px;
+}
+
+#accountFrame p,
+#accountFrame > p {
+    color: #777;
+    font-size: 12px;
+}
+
+#accountForm {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin-top: 30px;
+}
+
+#accountFrame input {
+    width: 100%;
+    height: 49px;
+
+    padding: 0 15px;
+
+    background: #101010;
+
+    border: 1px solid #303030;
+    border-radius: 9px;
+
+    color: #fff;
+
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color .2s ease,
+        background .2s ease,
+        box-shadow .2s ease;
+}
+
+#accountFrame input::placeholder {
+    color: #606060;
+}
+
+#accountFrame input:focus {
+    background: #151515;
+    border-color: #4da6ff;
+
+    box-shadow:
+        0 0 12px rgba(77,166,255,.1);
+}
+
+#accountFrame button {
+    width: 100%;
+    min-height: 48px;
+
+    padding: 12px 15px;
+
+    border: 1px solid #3a3a3a;
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #252525,
+            #151515
+        );
+
+    color: #fff;
+
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+#accountFrame button:hover:not(:disabled) {
+    background:
+        linear-gradient(
+            145deg,
+            #303030,
+            #191919
+        );
+
+    border-color: #555;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 7px 20px rgba(0,0,0,.3);
+}
+
+#accountFrame button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+#accountFrame button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+#registerButton {
+    background:
+        linear-gradient(
+            145deg,
+            #18334c,
+            #102237
+        ) !important;
+
+    border-color: #315a7d !important;
+}
+
+#registerButton:hover:not(:disabled) {
+    background:
+        linear-gradient(
+            145deg,
+            #204767,
+            #15304b
+        ) !important;
+
+    border-color: #4da6ff !important;
+}
+
+#skipAccountButton {
+    margin-top: 8px;
+
+    background: transparent !important;
+
+    border: 1px solid #292929 !important;
+
+    color: #777 !important;
+}
+
+#skipAccountButton:hover {
+    color: #fff !important;
+    border-color: #555 !important;
+}
+
+#accountMessage {
+    min-height: 20px;
+
+    margin-top: 15px;
+
+    color: #75db85;
+
+    font-size: 11px;
+    font-weight: bold;
+
+    overflow-wrap: anywhere;
+}
+
+#accountLoggedIn {
+    margin-top: 25px;
+}
+
+#accountLoggedIn h2 {
+    margin-bottom: 12px;
+
+    font-size: 22px;
+    font-weight: 900;
+}
+
+#accountLoggedIn p {
+    margin-bottom: 20px;
+    color: #777;
+}
+
+#logoutButton {
+    background:
+        linear-gradient(
+            145deg,
+            #492020,
+            #251111
+        ) !important;
+
+    border-color: #663333 !important;
+}
+
+#continueButton {
+    border-color: #315a7d !important;
+}
+
+@media(max-width: 500px) {
+    #accountOverlay {
+        padding: 15px;
+    }
+
+    #accountFrame {
+        padding: 30px 22px;
+        border-radius: 13px;
+    }
+
+    #accountFrame h1 {
+        font-size: 30px;
+        letter-spacing: 5px;
+    }
+}
