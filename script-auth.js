@@ -1,15 +1,16 @@
 
 /* =====================================
-   GUFIACZ - USERNAME + PASSWORD AUTH
-   Supabase Edge Functions
+   GUFIACZ - ACCOUNT SYSTEM
+   USERNAME + PASSWORD
 ===================================== */
-console.log("start");
+
+console.log("GUFIACZ AUTH START");
+
 const GUFIACZ_API =
     "https://lqqvclqibiczhojphwom.supabase.co/functions/v1/smooth-processor";
 
-// Wklej tutaj swój klucz publishable z Supabase.
 const GUFIACZ_PUBLIC_KEY =
-    "sb_publishable_Cxq_G57X38Y4DaIjhRpl7w_fjqq4x1o"
+    "sb_publishable_Cxq_G57X38Y4DaIjhRpl7w_fjqq4x1o";
 
 const TOKEN_STORAGE = "gufiacz_session";
 
@@ -20,73 +21,98 @@ let isLoading = false;
    ELEMENTS
 ===================================== */
 
-const overlay =
-    document.getElementById("accountOverlay");
+const overlay = document.getElementById("accountOverlay");
+const usernameInput = document.getElementById("accountUsername");
+const passwordInput = document.getElementById("accountPassword");
 
-const usernameInput =
-    document.getElementById("accountUsername");
+const loginButton = document.getElementById("loginButton");
+const registerButton = document.getElementById("registerButton");
+const skipButton = document.getElementById("skipAccountButton");
+const logoutButton = document.getElementById("logoutButton");
+const continueButton = document.getElementById("continueButton");
 
-const passwordInput =
-    document.getElementById("accountPassword");
-
-const loginButton =
-    document.getElementById("loginButton");
-
-const registerButton =
-    document.getElementById("registerButton");
-
-const skipButton =
-    document.getElementById("skipAccountButton");
-
-const logoutButton =
-    document.getElementById("logoutButton");
-
-const continueButton =
-    document.getElementById("continueButton");
-
-const formElement =
-    document.getElementById("accountForm");
-
-const loggedInElement =
-    document.getElementById("accountLoggedIn");
-
-const welcomeElement =
-    document.getElementById("loggedInUsername");
-
-const messageElement =
-    document.getElementById("accountMessage");
+const formElement = document.getElementById("accountForm");
+const loggedInElement = document.getElementById("accountLoggedIn");
+const welcomeElement = document.getElementById("loggedInUsername");
+const messageElement = document.getElementById("accountMessage");
 
 /* =====================================
-   API
+   CHECK HTML
+===================================== */
+
+if (
+    !overlay ||
+    !usernameInput ||
+    !passwordInput ||
+    !loginButton ||
+    !registerButton ||
+    !skipButton ||
+    !formElement ||
+    !loggedInElement ||
+    !welcomeElement ||
+    !messageElement
+) {
+    console.error("GUFIACZ: Missing HTML elements!");
+    throw new Error("Account HTML elements not found.");
+}
+
+/* =====================================
+   API REQUEST
 ===================================== */
 
 async function accountRequest(action, extra = {}) {
 
-    const response = await fetch(GUFIACZ_API, {
-        method: "POST",
+    let response;
 
-        headers: {
-            "Content-Type": "application/json",
-            "apikey": GUFIACZ_PUBLIC_KEY
-        },
+    try {
 
-        body: JSON.stringify({
-            action,
-            ...extra
-        })
-    });
+        response = await fetch(GUFIACZ_API, {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": GUFIACZ_PUBLIC_KEY
+            },
+
+            body: JSON.stringify({
+                action,
+                ...extra
+            })
+        });
+
+    } catch (error) {
+
+        console.error("NETWORK ERROR:", error);
+
+        throw new Error(
+            "Cannot connect to Supabase. Check function and CORS."
+        );
+    }
 
     let result;
 
+    const responseText = await response.text();
+
     try {
-        result = await response.json();
+        result = JSON.parse(responseText);
     } catch {
-        throw new Error("Invalid server response.");
+        result = {
+            error: responseText || "Empty server response."
+        };
     }
 
     if (!response.ok) {
+
+        console.error("SUPABASE ERROR:", {
+            status: response.status,
+            response: result
+        });
+
         throw new Error(
-            result.error || "Something went wrong."
+            result.error ||
+            result.message ||
+            JSON.stringify(result) ||
+            "Server error: " + response.status
         );
     }
 
@@ -132,7 +158,6 @@ function updateAccountUI() {
     const loggedIn = Boolean(currentUser);
 
     formElement.hidden = loggedIn;
-
     loggedInElement.hidden = !loggedIn;
 
     if (loggedIn) {
@@ -183,6 +208,7 @@ async function registerAccount() {
     }
 
     setLoading(true);
+    setMessage("Creating account...");
 
     try {
 
@@ -190,6 +216,12 @@ async function registerAccount() {
             username,
             password
         });
+
+        if (!result.token || !result.username) {
+            throw new Error(
+                "Invalid server response. Missing token or username."
+            );
+        }
 
         localStorage.setItem(
             TOKEN_STORAGE,
@@ -210,7 +242,7 @@ async function registerAccount() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("REGISTER ERROR:", error);
 
         setMessage(error.message, true);
 
@@ -236,15 +268,12 @@ async function loginAccount() {
 
     if (!username || !password) {
 
-        setMessage(
-            "Enter your username and password.",
-            true
-        );
-
+        setMessage("Enter your username and password.", true);
         return;
     }
 
     setLoading(true);
+    setMessage("Logging in...");
 
     try {
 
@@ -252,6 +281,12 @@ async function loginAccount() {
             username,
             password
         });
+
+        if (!result.token || !result.username) {
+            throw new Error(
+                "Invalid server response. Missing token or username."
+            );
+        }
 
         localStorage.setItem(
             TOKEN_STORAGE,
@@ -272,7 +307,7 @@ async function loginAccount() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("LOGIN ERROR:", error);
 
         setMessage(error.message, true);
 
@@ -313,7 +348,7 @@ async function logoutAccount() {
 
     } catch (error) {
 
-        console.error(error);
+        console.error("LOGOUT ERROR:", error);
 
         setMessage(error.message, true);
 
@@ -348,7 +383,7 @@ function continueGame() {
 }
 
 /* =====================================
-   SESSION RESTORE
+   RESTORE SESSION
 ===================================== */
 
 async function initializeAccountSystem() {
@@ -359,7 +394,6 @@ async function initializeAccountSystem() {
     if (!token) {
 
         currentUser = null;
-
         updateAccountUI();
 
         return;
@@ -371,6 +405,10 @@ async function initializeAccountSystem() {
             token
         });
 
+        if (!result.username) {
+            throw new Error("Invalid session response.");
+        }
+
         currentUser = {
             username: result.username
         };
@@ -381,7 +419,7 @@ async function initializeAccountSystem() {
 
     } catch (error) {
 
-        console.warn("Session restore failed:", error);
+        console.warn("SESSION RESTORE ERROR:", error);
 
         localStorage.removeItem(TOKEN_STORAGE);
 
@@ -394,8 +432,7 @@ async function initializeAccountSystem() {
 }
 
 /* =====================================
-   GAME SAVE API
-   For integration with game systems.
+   CLOUD SAVES
 ===================================== */
 
 async function loadCloudSave() {
@@ -428,7 +465,7 @@ async function saveCloudData(saveData) {
 }
 
 /* =====================================
-   PUBLIC ACCOUNT API
+   PUBLIC API
 ===================================== */
 
 window.GufiaczAccount = {
@@ -463,37 +500,37 @@ skipButton.addEventListener(
     playAsGuest
 );
 
-logoutButton.addEventListener(
-    "click",
-    logoutAccount
-);
+if (logoutButton) {
+    logoutButton.addEventListener(
+        "click",
+        logoutAccount
+    );
+}
 
-continueButton.addEventListener(
-    "click",
-    continueGame
-);
+if (continueButton) {
+    continueButton.addEventListener(
+        "click",
+        continueGame
+    );
+}
 
 passwordInput.addEventListener("keydown", event => {
-
     if (event.key === "Enter") {
         loginAccount();
     }
-
 });
 
 usernameInput.addEventListener("keydown", event => {
-
     if (event.key === "Enter") {
         passwordInput.focus();
     }
-
 });
 
 /* =====================================
    START
 ===================================== */
 
+updateAccountUI();
 initializeAccountSystem();
 
-console.log("GUFIACZ AUTH SYSTEM READY");
-console.log("end");
+console.log("GUFIACZ AUTH FINISHED");
