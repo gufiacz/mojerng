@@ -3,9 +3,8 @@
    GUFIACZ - USERNAME + PASSWORD AUTH
    Supabase Edge Functions
 ===================================== */
-
+console.log("start");
 const GUFIACZ_API =
-    "const GUFIACZ_API =
     "https://lqqvclqibiczhojphwom.supabase.co/functions/v1/smooth-processor";
 
 // Wklej tutaj swój klucz publishable z Supabase.
@@ -497,3 +496,4 @@ usernameInput.addEventListener("keydown", event => {
 initializeAccountSystem();
 
 console.log("GUFIACZ AUTH SYSTEM READY");
+console.log("end");
