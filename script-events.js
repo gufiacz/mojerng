@@ -1,456 +1,238 @@
-function resetProgress() {
-
-    const confirmed =
-        confirm(
-            "Are you sure you want to reset everything?"
-        );
-
-    if (!confirmed) {
-        return;
-    }
-
-    xp = 0;
-    level = 1;
-
-    xpMultiplier = 1;
-    animationSpeed = 1;
-    coinsMultiplier = 1;
-
-    normalStreak = 0;
-
-    coins = 0;
-    larpTokens = 0;
-
-    activeCurrency = "coins";
-
-    unlockedAchievements = [];
-
-    localStorage.removeItem("xp");
-    localStorage.removeItem("level");
-    localStorage.removeItem("xpMultiplier");
-    localStorage.removeItem("animationSpeed");
-    localStorage.removeItem("coinsMultiplier");
-    localStorage.removeItem("normalStreak");
-    localStorage.removeItem("coins");
-    localStorage.removeItem("larpTokens");
-    localStorage.removeItem("activeCurrency");
-    localStorage.removeItem("unlockedAchievements");
-    localStorage.removeItem("luck");
-
-    achievementElement.innerHTML = "";
-
-    rollRarity.textContent = "";
-    rollRarity.className = "";
-
-    button.disabled = false;
-
-    digits.forEach(
-        digit => {
-
-            digit.classList.remove("drop");
-
-            digit.textContent = "";
-
-            digit.style.removeProperty(
-                "--animation-duration"
-            );
-        }
-    );
-
-    achievementSearch.value = "";
-
-    indexOverlay.classList.remove("open");
-
-    updateXP();
-
-    updateUpgradeUI();
-
-    updateCurrencyUI();
-
-    renderIndex();
-}
 
 if (xpUpgradeButton) {
-
-    xpUpgradeButton.addEventListener(
-        "click",
-        () => buyUpgrade("xp")
-    );
+    xpUpgradeButton.addEventListener("click", () => {
+        buyUpgrade("xp");
+    });
 }
 
 if (speedUpgradeButton) {
-
-    speedUpgradeButton.addEventListener(
-        "click",
-        () => buyUpgrade("speed")
-    );
+    speedUpgradeButton.addEventListener("click", () => {
+        buyUpgrade("speed");
+    });
 }
 
-const coinsUpgradeButton =
-    document.getElementById(
-        "coinsUpgradeButton"
-    );
+const coinsUpgradeButton = document.getElementById("coinsUpgradeButton");
 
 if (coinsUpgradeButton) {
-
-    coinsUpgradeButton.addEventListener(
-        "click",
-        () => buyUpgrade("coins")
-    );
+    coinsUpgradeButton.addEventListener("click", () => {
+        buyUpgrade("coins");
+    });
 }
 
-coinsButton.addEventListener(
+coinsButton.addEventListener("click", event => {
+    event.stopPropagation();
+
+    activeCurrency =
+        activeCurrency === "coins" ? "larpTokens" : "coins";
+
+    saveCurrency();
+    updateCurrencyUI();
+});
+
+tokenButton.addEventListener("click", event => {
+    event.stopPropagation();
+
+    activeCurrency =
+        activeCurrency === "larpTokens" ? "coins" : "larpTokens";
+
+    saveCurrency();
+    updateCurrencyUI();
+});
+
+document.getElementById("resetButton").addEventListener(
     "click",
-    event => {
-
-        event.stopPropagation();
-
-        if (
-            activeCurrency === "coins"
-        ) {
-
-            activeCurrency =
-                "larpTokens";
-
-        } else {
-
-            activeCurrency =
-                "coins";
-        }
-
-        saveCurrency();
-
-        updateCurrencyUI();
-    }
+    resetProgress
 );
 
-tokenButton.addEventListener(
-    "click",
-    event => {
+// ROLL SYSTEM
+button.addEventListener("click", () => {
 
-        event.stopPropagation();
+    if (button.disabled) return;
 
-        if (
-            activeCurrency === "larpTokens"
-        ) {
+    const number = rollNumber();
 
-            activeCurrency =
-                "coins";
+    button.disabled = true;
 
-        } else {
+    achievementElement.innerHTML = "";
 
-            activeCurrency =
-                "larpTokens";
-        }
+    digits.forEach(digit => {
+        digit.classList.remove("drop");
+        digit.textContent = "";
+    });
 
-        saveCurrency();
+    rollRarity.classList.remove("visible");
 
-        updateCurrencyUI();
-    }
-);
+    digits.forEach(digit => {
+        void digit.offsetWidth;
+    });
 
-document
-    .getElementById("resetButton")
-    .addEventListener(
-        "click",
-        resetProgress
-    );
+    const numberString = number.toString();
 
-button.addEventListener(
-    "click",
-    () => {
+    const baseDuration = 1000 / animationSpeed;
+    const digitDelay = 1000 / animationSpeed;
 
-        if (button.disabled) {
-            return;
-        }
+    digits.forEach(digit => {
+        digit.style.setProperty(
+            "--animation-duration",
+            `${baseDuration}ms`
+        );
+    });
 
-        const number =
-            rollNumber();
+    numberString.split("").forEach((digit, index) => {
+        const element = digits[index];
 
-        button.disabled = true;
+        element.textContent = digit;
 
-        achievementElement.innerHTML = "";
+        setTimeout(() => {
+            element.classList.add("drop");
+        }, digitDelay + index * digitDelay);
+    });
 
-        digits.forEach(
-            digit => {
+    const animationTime =
+        numberString.length === 1
+            ? 2200 / animationSpeed
+            : numberString.length === 2
+                ? 3200 / animationSpeed
+                : 4200 / animationSpeed;
 
-                digit.classList.remove("drop");
+    setTimeout(() => {
 
-                digit.textContent = "";
-            }
+        const achievementIds = getAchievements(number);
+
+        const foundAchievements = achievementIds
+            .map(id =>
+                achievements.find(achievement =>
+                    achievement.id === id
+                )
+            )
+            .filter(Boolean);
+
+        const rarity = getNumberRarity(
+            number,
+            achievementIds
         );
 
-        rollRarity.classList.remove(
-            "visible"
-        );
+        const backOnTrack = checkBackOnTrack(rarity);
 
-        digits.forEach(
-            digit => {
-                void digit.offsetWidth;
-            }
-        );
-
-        const numberString =
-            number.toString();
-
-        const baseDuration =
-            1000 /
-            animationSpeed;
-
-        const digitDelay =
-            1000 /
-            animationSpeed;
-
-        digits.forEach(
-            digit => {
-
-                digit.style.setProperty(
-                    "--animation-duration",
-                    `${baseDuration}ms`
-                );
-            }
-        );
-
-        numberString
-            .split("")
-            .forEach(
-                (digit, index) => {
-
-                    const element =
-                        digits[index];
-
-                    element.textContent =
-                        digit;
-
-                    setTimeout(
-                        () => {
-
-                            element.classList.add(
-                                "drop"
-                            );
-
-                        },
-
-                        digitDelay +
-                        index *
-                        digitDelay
-                    );
-                }
+        if (backOnTrack) {
+            const achievement = achievements.find(
+                item => item.id === "backOnTrack"
             );
 
-        const animationTime =
-            numberString.length === 1
-                ? 2200 / animationSpeed
-                : numberString.length === 2
-                    ? 3200 / animationSpeed
-                    : 4200 / animationSpeed;
-
-        setTimeout(
-            () => {
-
-                const achievementIds =
-                    getAchievements(number);
-
-                const foundAchievements =
-                    achievementIds
-                        .map(
-                            id =>
-                                achievements.find(
-                                    achievement =>
-                                        achievement.id === id
-                                )
-                        )
-                        .filter(Boolean);
-
-                const rarity =
-                    getNumberRarity(
-                        number,
-                        achievementIds
-                    );
-
-                const backOnTrack =
-                    checkBackOnTrack(rarity);
-
-                if (backOnTrack) {
-
-                    const achievement =
-                        achievements.find(
-                            item =>
-                                item.id ===
-                                "backOnTrack"
-                        );
-
-                    if (
-                        achievement &&
-                        !foundAchievements.some(
-                            item =>
-                                item.id ===
-                                "backOnTrack"
-                        )
-                    ) {
-
-                        foundAchievements.push(
-                            achievement
-                        );
-                    }
-                }
-
-                let baseCoins = 0;
-
-                if (rarity === "Normal") {
-                    baseCoins = 1;
-                }
-
-                if (rarity === "Rare") {
-                    baseCoins = 2;
-                }
-
-                if (rarity === "Ultra Rare") {
-                    baseCoins = 5;
-                }
-
-                if (baseCoins > 0) {
-
-                    const coinReward =
-                        baseCoins *
-                        coinsMultiplier;
-
-                    addCoins(
-                        coinReward
-                    );
-                }
-
-                if (
-                    rarity === "Ultra Rare"
-                ) {
-
-                    addLarpTokens(1);
-                }
-
-                showRollRarity(rarity);
-
-                const achievementDelay =
-                    showAchievements(
-                        foundAchievements
-                    );
-
-                const achievementAnimationTime =
-                    500 /
-                    animationSpeed;
-
-                setTimeout(
-                    () => {
-
-                        unlockAchievements(
-                            foundAchievements
-                        );
-
-                        addXP(10);
-
-                        foundAchievements.forEach(
-                            achievement => {
-
-                                addXP(
-                                    achievement.xp
-                                );
-                            }
-                        );
-
-                        saveProgress();
-
-                        updateXP();
-
-                        updateUpgradeUI();
-
-                        updateCurrencyUI();
-
-                        button.disabled =
-                            false;
-
-                    },
-
-                    achievementDelay +
-                    achievementAnimationTime
-                );
-
-            },
-
-            animationTime
-        );
-    }
-);
-
-indexButton.addEventListener(
-    "click",
-    () => {
-
-        refreshIndexData();
-
-        indexOverlay.classList.add(
-            "open"
-        );
-    }
-);
-
-refreshIndex.addEventListener(
-    "click",
-    () => {
-
-        refreshIndexData();
-    }
-);
-
-closeIndex.addEventListener(
-    "click",
-    () => {
-
-        indexOverlay.classList.remove(
-            "open"
-        );
-    }
-);
-
-indexOverlay.addEventListener(
-    "click",
-    event => {
-
-        if (
-            event.target ===
-            indexOverlay
-        ) {
-
-            indexOverlay.classList.remove(
-                "open"
-            );
+            if (
+                achievement &&
+                !foundAchievements.some(
+                    item => item.id === "backOnTrack"
+                )
+            ) {
+                foundAchievements.push(achievement);
+            }
         }
-    }
-);
 
-document.addEventListener(
-    "keydown",
-    event => {
+        // DAILY QUESTS
+        if (typeof updateDailyQuests === "function") {
 
-        if (
-            event.key ===
-            "Escape"
-        ) {
+            updateDailyQuests("rolls", 1);
 
-            indexOverlay.classList.remove(
-                "open"
-            );
+            if (rarity === "Normal") {
+                updateDailyQuests("normal", 1);
+            }
+
+            if (rarity === "Rare") {
+                updateDailyQuests("rare", 1);
+            }
+
+            if (rarity === "Ultra Rare") {
+                updateDailyQuests("ultra", 1);
+            }
         }
+
+        // COINS
+        let baseCoins = 0;
+
+        if (rarity === "Normal") {
+            baseCoins = 1;
+        }
+
+        if (rarity === "Rare") {
+            baseCoins = 2;
+        }
+
+        if (rarity === "Ultra Rare") {
+            baseCoins = 5;
+        }
+
+        if (baseCoins > 0) {
+            const coinReward = baseCoins * coinsMultiplier;
+            addCoins(coinReward);
+        }
+
+        // ULTRA RARE TOKEN
+        if (rarity === "Ultra Rare") {
+            addLarpTokens(1);
+        }
+
+        showRollRarity(rarity);
+
+        const achievementDelay = showAchievements(
+            foundAchievements
+        );
+
+        const achievementAnimationTime = 500 / animationSpeed;
+
+        setTimeout(() => {
+
+            unlockAchievements(foundAchievements);
+
+            addXP(10);
+
+            foundAchievements.forEach(achievement => {
+                addXP(achievement.xp);
+            });
+
+            saveProgress();
+
+            updateXP();
+            updateUpgradeUI();
+            updateCurrencyUI();
+
+            button.disabled = false;
+
+        }, achievementDelay + achievementAnimationTime);
+
+    }, animationTime);
+});
+
+// ACHIEVEMENT INDEX
+indexButton.addEventListener("click", () => {
+    refreshIndexData();
+    indexOverlay.classList.add("open");
+});
+
+refreshIndex.addEventListener("click", () => {
+    refreshIndexData();
+});
+
+closeIndex.addEventListener("click", () => {
+    indexOverlay.classList.remove("open");
+});
+
+indexOverlay.addEventListener("click", event => {
+    if (event.target === indexOverlay) {
+        indexOverlay.classList.remove("open");
     }
-);
+});
 
-achievementSearch.addEventListener(
-    "input",
-    renderIndex
-);
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        indexOverlay.classList.remove("open");
+    }
+});
 
+achievementSearch.addEventListener("input", renderIndex);
+
+// INITIAL UI
 updateXP();
-
 updateUpgradeUI();
-
 updateCurrencyUI();
-
 refreshIndexData();

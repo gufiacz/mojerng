@@ -1,7 +1,7 @@
 
 /* =====================================
-   GUFIACZ - ACCOUNT SYSTEM
-   USERNAME + PASSWORD
+   GUFIACZ - COMPLETE ACCOUNT SYSTEM
+   AUTO SAVE + CLOUD LOAD + SESSIONS
 ===================================== */
 
 console.log("GUFIACZ AUTH START");
@@ -13,28 +13,69 @@ const GUFIACZ_PUBLIC_KEY =
     "sb_publishable_Cxq_G57X38Y4DaIjhRpl7w_fjqq4x1o";
 
 const TOKEN_STORAGE = "gufiacz_session";
+const SAVE_DELAY = 1000;
+
+const SAVE_KEYS = [
+    "xp",
+    "level",
+    "totalRolls",
+    "xpMultiplier",
+    "animationSpeed",
+    "coinsMultiplier",
+    "normalStreak",
+    "coins",
+    "larpTokens",
+    "activeCurrency",
+    "unlockedAchievements",
+    "luck"
+];
 
 let currentUser = null;
 let isLoading = false;
+let cloudReady = false;
+let saveTimer = null;
+let saveInProgress = false;
+let saveAgain = false;
 
 /* =====================================
    ELEMENTS
 ===================================== */
 
-const overlay = document.getElementById("accountOverlay");
-const usernameInput = document.getElementById("accountUsername");
-const passwordInput = document.getElementById("accountPassword");
+const overlay =
+    document.getElementById("accountOverlay");
 
-const loginButton = document.getElementById("loginButton");
-const registerButton = document.getElementById("registerButton");
-const skipButton = document.getElementById("skipAccountButton");
-const logoutButton = document.getElementById("logoutButton");
-const continueButton = document.getElementById("continueButton");
+const usernameInput =
+    document.getElementById("accountUsername");
 
-const formElement = document.getElementById("accountForm");
-const loggedInElement = document.getElementById("accountLoggedIn");
-const welcomeElement = document.getElementById("loggedInUsername");
-const messageElement = document.getElementById("accountMessage");
+const passwordInput =
+    document.getElementById("accountPassword");
+
+const loginButton =
+    document.getElementById("loginButton");
+
+const registerButton =
+    document.getElementById("registerButton");
+
+const skipButton =
+    document.getElementById("skipAccountButton");
+
+const logoutButton =
+    document.getElementById("logoutButton");
+
+const continueButton =
+    document.getElementById("continueButton");
+
+const formElement =
+    document.getElementById("accountForm");
+
+const loggedInElement =
+    document.getElementById("accountLoggedIn");
+
+const welcomeElement =
+    document.getElementById("loggedInUsername");
+
+const messageElement =
+    document.getElementById("accountMessage");
 
 /* =====================================
    CHECK HTML
@@ -52,8 +93,9 @@ if (
     !welcomeElement ||
     !messageElement
 ) {
-    console.error("GUFIACZ: Missing HTML elements!");
-    throw new Error("Account HTML elements not found.");
+    throw new Error(
+        "GUFIACZ: Account HTML elements not found."
+    );
 }
 
 /* =====================================
@@ -65,33 +107,28 @@ async function accountRequest(action, extra = {}) {
     let response;
 
     try {
-
         response = await fetch(GUFIACZ_API, {
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json",
                 "apikey": GUFIACZ_PUBLIC_KEY
             },
-
             body: JSON.stringify({
                 action,
                 ...extra
             })
         });
-
     } catch (error) {
-
         console.error("NETWORK ERROR:", error);
 
         throw new Error(
-            "Cannot connect to Supabase. Check function and CORS."
+            "Cannot connect to Supabase. Check connection and CORS."
         );
     }
 
-    let result;
-
     const responseText = await response.text();
+
+    let result;
 
     try {
         result = JSON.parse(responseText);
@@ -102,7 +139,6 @@ async function accountRequest(action, extra = {}) {
     }
 
     if (!response.ok) {
-
         console.error("SUPABASE ERROR:", {
             status: response.status,
             response: result
@@ -111,12 +147,242 @@ async function accountRequest(action, extra = {}) {
         throw new Error(
             result.error ||
             result.message ||
-            JSON.stringify(result) ||
             "Server error: " + response.status
         );
     }
 
     return result;
+}
+
+/* =====================================
+   LOCAL SAVE DATA
+===================================== */
+
+function getLocalSave() {
+
+    const save = {};
+
+    SAVE_KEYS.forEach(key => {
+
+        const value = localStorage.getItem(key);
+
+        if (value !== null) {
+            save[key] = value;
+        }
+    });
+
+    return save;
+}
+
+/* =====================================
+   APPLY CLOUD SAVE
+===================================== */
+
+function applyCloudSave(save) {
+
+    if (
+        !save ||
+        typeof save !== "object" ||
+        Array.isArray(save)
+    ) {
+        return false;
+    }
+
+    let changed = false;
+
+    SAVE_KEYS.forEach(key => {
+
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                save,
+                key
+            )
+        ) {
+            return;
+        }
+
+        const value = save[key];
+
+        if (
+            typeof value !== "string" &&
+            typeof value !== "number" &&
+            typeof value !== "boolean"
+        ) {
+            return;
+        }
+
+        const stringValue = String(value);
+
+        if (
+            localStorage.getItem(key) !== stringValue
+        ) {
+            localStorage.setItem(
+                key,
+                stringValue
+            );
+
+            changed = true;
+        }
+    });
+
+    return changed;
+}
+
+/* =====================================
+   CLOUD SAVE
+===================================== */
+
+async function saveCloudData(saveData) {
+
+    const token =
+        localStorage.getItem(TOKEN_STORAGE);
+
+    if (!token || !currentUser) {
+        return false;
+    }
+
+    const result = await accountRequest("save", {
+        token,
+        save: saveData
+    });
+
+    return result.success === true;
+}
+
+/* =====================================
+   AUTOMATIC SAVE
+===================================== */
+
+async function performCloudSave() {
+
+    if (
+        !currentUser ||
+        !cloudReady
+    ) {
+        return;
+    }
+
+    if (saveInProgress) {
+        saveAgain = true;
+        return;
+    }
+
+    saveInProgress = true;
+
+    try {
+
+        const saveData = getLocalSave();
+
+        await saveCloudData(saveData);
+
+        console.log("GUFIACZ: Cloud save successful.");
+
+    } catch (error) {
+
+        console.error(
+            "GUFIACZ CLOUD SAVE ERROR:",
+            error
+        );
+
+        setMessage(
+            "Cloud save failed. Your local progress is safe.",
+            true
+        );
+
+    } finally {
+
+        saveInProgress = false;
+
+        if (saveAgain) {
+
+            saveAgain = false;
+
+            scheduleSave();
+        }
+    }
+}
+
+function scheduleSave() {
+
+    if (
+        !currentUser ||
+        !cloudReady
+    ) {
+        return;
+    }
+
+    clearTimeout(saveTimer);
+
+    saveTimer = setTimeout(
+        performCloudSave,
+        SAVE_DELAY
+    );
+}
+
+/* =====================================
+   LOAD CLOUD SAVE
+===================================== */
+
+async function loadCloudSave() {
+
+    const token =
+        localStorage.getItem(TOKEN_STORAGE);
+
+    if (!token) {
+        return null;
+    }
+
+    const result = await accountRequest("load", {
+        token
+    });
+
+    return result.save || {};
+}
+
+/* =====================================
+   SYNCHRONIZE ACCOUNT
+===================================== */
+
+async function synchronizeAccount() {
+
+    cloudReady = false;
+
+    const cloudSave = await loadCloudSave();
+
+    const hasCloudSave =
+        cloudSave &&
+        typeof cloudSave === "object" &&
+        !Array.isArray(cloudSave) &&
+        Object.keys(cloudSave).length > 0;
+
+    if (hasCloudSave) {
+
+        const changed =
+            applyCloudSave(cloudSave);
+
+        if (changed) {
+
+            console.log(
+                "GUFIACZ: Cloud progress restored."
+            );
+
+            location.reload();
+
+            return;
+        }
+
+    } else {
+
+        console.log(
+            "GUFIACZ: No cloud save found. Uploading local progress."
+        );
+    }
+
+    cloudReady = true;
+
+    if (!hasCloudSave) {
+        scheduleSave();
+    }
 }
 
 /* =====================================
@@ -174,6 +440,38 @@ function updateAccountUI() {
 }
 
 /* =====================================
+   FINISH LOGIN / REGISTER
+===================================== */
+
+async function finishAuthentication(result) {
+
+    if (!result.token || !result.username) {
+        throw new Error(
+            "Invalid server response. Missing token or username."
+        );
+    }
+
+    localStorage.setItem(
+        TOKEN_STORAGE,
+        result.token
+    );
+
+    currentUser = {
+        username: result.username
+    };
+
+    passwordInput.value = "";
+
+    updateAccountUI();
+
+    await synchronizeAccount();
+
+    if (currentUser) {
+        overlay.style.display = "none";
+    }
+}
+
+/* =====================================
    REGISTER
 ===================================== */
 
@@ -197,7 +495,10 @@ async function registerAccount() {
         return;
     }
 
-    if (password.length < 8 || password.length > 128) {
+    if (
+        password.length < 8 ||
+        password.length > 128
+    ) {
 
         setMessage(
             "Password must contain 8-128 characters.",
@@ -212,33 +513,17 @@ async function registerAccount() {
 
     try {
 
-        const result = await accountRequest("register", {
-            username,
-            password
-        });
-
-        if (!result.token || !result.username) {
-            throw new Error(
-                "Invalid server response. Missing token or username."
-            );
-        }
-
-        localStorage.setItem(
-            TOKEN_STORAGE,
-            result.token
+        const result = await accountRequest(
+            "register",
+            {
+                username,
+                password
+            }
         );
 
-        currentUser = {
-            username: result.username
-        };
-
-        passwordInput.value = "";
-
-        updateAccountUI();
+        await finishAuthentication(result);
 
         setMessage("Account created successfully!");
-
-        overlay.style.display = "none";
 
     } catch (error) {
 
@@ -268,7 +553,11 @@ async function loginAccount() {
 
     if (!username || !password) {
 
-        setMessage("Enter your username and password.", true);
+        setMessage(
+            "Enter your username and password.",
+            true
+        );
+
         return;
     }
 
@@ -277,33 +566,17 @@ async function loginAccount() {
 
     try {
 
-        const result = await accountRequest("login", {
-            username,
-            password
-        });
-
-        if (!result.token || !result.username) {
-            throw new Error(
-                "Invalid server response. Missing token or username."
-            );
-        }
-
-        localStorage.setItem(
-            TOKEN_STORAGE,
-            result.token
+        const result = await accountRequest(
+            "login",
+            {
+                username,
+                password
+            }
         );
 
-        currentUser = {
-            username: result.username
-        };
-
-        passwordInput.value = "";
-
-        updateAccountUI();
+        await finishAuthentication(result);
 
         setMessage("Successfully logged in!");
-
-        overlay.style.display = "none";
 
     } catch (error) {
 
@@ -325,20 +598,29 @@ async function logoutAccount() {
 
     if (isLoading) return;
 
-    const token =
-        localStorage.getItem(TOKEN_STORAGE);
-
     logoutButton.disabled = true;
 
     try {
 
+        clearTimeout(saveTimer);
+
+        if (currentUser && cloudReady) {
+            await performCloudSave();
+        }
+
+        const token =
+            localStorage.getItem(TOKEN_STORAGE);
+
         if (token) {
-            await accountRequest("logout", { token });
+            await accountRequest("logout", {
+                token
+            });
         }
 
         localStorage.removeItem(TOKEN_STORAGE);
 
         currentUser = null;
+        cloudReady = false;
 
         updateAccountUI();
 
@@ -367,6 +649,7 @@ function playAsGuest() {
     if (isLoading) return;
 
     currentUser = null;
+    cloudReady = false;
 
     overlay.style.display = "none";
 
@@ -394,6 +677,8 @@ async function initializeAccountSystem() {
     if (!token) {
 
         currentUser = null;
+        cloudReady = false;
+
         updateAccountUI();
 
         return;
@@ -401,9 +686,10 @@ async function initializeAccountSystem() {
 
     try {
 
-        const result = await accountRequest("me", {
-            token
-        });
+        const result = await accountRequest(
+            "me",
+            { token }
+        );
 
         if (!result.username) {
             throw new Error("Invalid session response.");
@@ -415,53 +701,35 @@ async function initializeAccountSystem() {
 
         updateAccountUI();
 
+        setMessage("Restoring cloud progress...");
+
+        await synchronizeAccount();
+
         overlay.style.display = "none";
+
+        setMessage("Welcome back!");
 
     } catch (error) {
 
-        console.warn("SESSION RESTORE ERROR:", error);
+        console.warn(
+            "SESSION RESTORE ERROR:",
+            error
+        );
 
         localStorage.removeItem(TOKEN_STORAGE);
 
         currentUser = null;
+        cloudReady = false;
 
         updateAccountUI();
 
         overlay.style.display = "flex";
+
+        setMessage(
+            "Your session expired. Please log in again.",
+            true
+        );
     }
-}
-
-/* =====================================
-   CLOUD SAVES
-===================================== */
-
-async function loadCloudSave() {
-
-    const token =
-        localStorage.getItem(TOKEN_STORAGE);
-
-    if (!token || !currentUser) return null;
-
-    const result = await accountRequest("load", {
-        token
-    });
-
-    return result.save;
-}
-
-async function saveCloudData(saveData) {
-
-    const token =
-        localStorage.getItem(TOKEN_STORAGE);
-
-    if (!token || !currentUser) return false;
-
-    const result = await accountRequest("save", {
-        token,
-        save: saveData
-    });
-
-    return result.success;
 }
 
 /* =====================================
@@ -477,6 +745,10 @@ window.GufiaczAccount = {
     loadSave: loadCloudSave,
 
     save: saveCloudData,
+
+    scheduleSave,
+
+    saveNow: performCloudSave,
 
     logout: logoutAccount
 };
@@ -501,6 +773,7 @@ skipButton.addEventListener(
 );
 
 if (logoutButton) {
+
     logoutButton.addEventListener(
         "click",
         logoutAccount
@@ -508,29 +781,39 @@ if (logoutButton) {
 }
 
 if (continueButton) {
+
     continueButton.addEventListener(
         "click",
         continueGame
     );
 }
 
-passwordInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        loginAccount();
-    }
-});
+passwordInput.addEventListener(
+    "keydown",
+    event => {
 
-usernameInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        passwordInput.focus();
+        if (event.key === "Enter") {
+            loginAccount();
+        }
     }
-});
+);
+
+usernameInput.addEventListener(
+    "keydown",
+    event => {
+
+        if (event.key === "Enter") {
+            passwordInput.focus();
+        }
+    }
+);
 
 /* =====================================
    START
 ===================================== */
 
 updateAccountUI();
+
 initializeAccountSystem();
 
 console.log("GUFIACZ AUTH FINISHED");

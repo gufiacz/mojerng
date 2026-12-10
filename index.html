@@ -224,6 +224,25 @@
 
     </div>
 
+    
+<!-- DAILY QUESTS -->
+<button id="dailyQuestButton">
+    DAILY QUESTS
+</button>
+
+<section id="dailyQuestPanel" class="daily-quest-hidden">
+
+    <div class="daily-quest-header">
+        <h2>DAILY QUESTS</h2>
+        <span>NEW QUESTS EVERY DAY</span>
+
+        <button id="closeDailyQuests">×</button>
+    </div>
+
+    <div id="dailyQuestList"></div>
+
+</section>
+
     <!-- MAIN GAME -->
     <main class="container">
 
@@ -265,11 +284,13 @@
     <div id="version">VERSION 1.2</div>
 
     <!-- SUPABASE -->
+     
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <!-- GAME SCRIPTS -->
     <script src="script-data.js"></script>
     <script src="script-systems.js"></script>
+    <script src="script-daily.js"></script>
     <script src="script-achievements.js"></script>
     <script src="script-events.js"></script>
     <script src="script-auth.js"></script>

@@ -260,8 +260,11 @@ function getAchievements(number) {
         add("wrapik");
     }
 
-    if (number === 404) {
-        add("error404");
+    if (
+       number === 404 || 
+       number === 303
+    ) {
+        add("error");
     }
 
     if (number === 34) {
@@ -408,6 +411,41 @@ function getAchievements(number) {
     ) {
         add("century");
     }
+if (
+    number === 66 ||
+    number === 666
+) {
+    add("demonic");
+}
+
+if (
+    [112, 911, 997, 998, 999].includes(number)
+) {
+    add("emergency");
+}
+
+if (
+    number === 123 ||
+    number === 321
+) {
+    add("soSimple");
+}
+
+if (number % 10 === 5) {
+    add("semiEnd");
+}
+
+if (number === 9) {
+    add("lewandowski");
+}
+
+if (number === 456) {
+    add("squidGame");
+}
+
+if (number === 797) {
+    add("gufiak");
+}
 
     return [
         ...new Set(found)
